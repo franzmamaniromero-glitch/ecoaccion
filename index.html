@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ecoaccion - Juego de Reciclaje</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #f0f0f0;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        
+        header {
+            background: #2e7d32;
+            color: white;
+            padding: 20px;
+        }
+        
+        header nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 0;
+        }
+        
+        header nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 8px;
+        }
+        
+        header nav ul li a:hover {
+            background: #66bb6a;
+            color: #fff;
+        }
+        
+        section {
+            display: none;
+            padding: 40px;
+            background: white;
+            margin: 20px auto;
+            border-radius: 15px;
+            max-width: 900px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        section.active {
+            display: block;
+        }
+        
+        #objetos {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .objeto {
+            width: 80px;
+            height: 80px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            cursor: grab;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+        }
+        
+        .objeto:hover {
+            transform: scale(1.1);
+        }
+        
+        #contenedor-juego {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+        
+        .contenedor {
+            width: 140px;
+            height: 180px;
+            border-radius: 15px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            background-size: 80px;
+            background-repeat: no-repeat;
+            background-position: center 40px;
+            position: relative;
+        }
+        
+        .contenedor span {
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        #organico {
+            background-color: #8d6e63;
+            background-image: url('https://cdn-icons-png.flaticon.com/512/415/415733.png');
+        }
+        
+        #plastico {
+            background-color: #fbc02d;
+            background-image: url('https://cdn-icons-png.flaticon.com/512/1041/1041916.png');
+        }
+        
+        #papel {
+            background-color: #2196F3;
+            background-image: url('https://cdn-icons-png.flaticon.com/512/1165/1165716.png');
+        }
+        
+        #vidrio {
+            background-color: #43a047;
+            background-image: url('https://cdn-icons-png.flaticon.com/512/3523/3523063.png');
+        }
+        
+        #mensajeJuegoReciclaje {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        
+        .correcto {
+            outline: 4px solid #16a34a;
+        }
+        
+        .incorrecto {
+            outline: 4px solid #c62828;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>EcoAcción</h1>
+        <nav>
+            <ul>
+                <li><a onclick="mostrarSeccion('inicio')">Inicio</a></li>
+                <li><a onclick="mostrarSeccion('juego-reciclaje')">Juego de Reciclaje</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="inicio" class="active">
+        <h2>🌿 Bienvenido a EcoAcción</h2>
+        <p>Arrastra cada residuo al contenedor correcto y aprende a reciclar de manera fácil y divertida.</p>
+    </section>
+
+    <section id="juego-reciclaje">
+        <h2>🎯 Juego de Reciclaje</h2>
+        <p>Arrastra los objetos a su contenedor correspondiente:</p>
+
+        <div id="objetos"></div>
+
+        <div id="contenedor-juego">
+            <div class="contenedor" id="organico" ondrop="soltar(event)" ondragover="permitirSoltar(event)" data-tipo="organico"><span>Orgánico</span></div>
+            <div class="contenedor" id="plastico" ondrop="soltar(event)" ondragover="permitirSoltar(event)" data-tipo="plastico"><span>Plástico</span></div>
+            <div class="contenedor" id="papel" ondrop="soltar(event)" ondragover="permitirSoltar(event)" data-tipo="papel"><span>Papel</span></div>
+            <div class="contenedor" id="vidrio" ondrop="soltar(event)" ondragover="permitirSoltar(event)" data-tipo="vidrio"><span>Vidrio</span></div>
+        </div>
+
+        <div id="mensajeJuegoReciclaje"></div>
+    </section>
+
+    <script>
+        function mostrarSeccion(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        /* Objetos coherentes con imágenes relacionadas a cada tipo */
+        const objetos = [
+            // Orgánico
+            {
+                nombre: "Cáscara de plátano",
+                tipo: "organico",
+                img: "https://cdn-icons-png.flaticon.com/512/415/415733.png"
+            }, {
+                nombre: "Restos de comida",
+                tipo: "organico",
+                img: "https://cdn-icons-png.flaticon.com/512/3081/3081878.png"
+            }, {
+                nombre: "Hojas secas",
+                tipo: "organico",
+                img: "https://cdn-icons-png.flaticon.com/512/2903/2903325.png"
+            },
+            // Plástico
+            {
+                nombre: "Botella de plástico",
+                tipo: "plastico",
+                img: "https://cdn-icons-png.flaticon.com/512/1041/1041916.png"
+            }, {
+                nombre: "Bolsa plástica",
+                tipo: "plastico",
+                img: "https://cdn-icons-png.flaticon.com/512/2877/2877785.png"
+            }, {
+                nombre: "Vaso plástico",
+                tipo: "plastico",
+                img: "https://cdn-icons-png.flaticon.com/512/4359/4359957.png"
+            },
+            // Papel
+            {
+                nombre: "Papel arrugado",
+                tipo: "papel",
+                img: "https://cdn-icons-png.flaticon.com/512/3601/3601828.png"
+            }, {
+                nombre: "Cartón",
+                tipo: "papel",
+                img: "https://cdn-icons-png.flaticon.com/512/2821/2821005.png"
+            }, {
+                nombre: "Periódico",
+                tipo: "papel",
+                img: "https://cdn-icons-png.flaticon.com/512/1165/1165716.png"
+            },
+            // Vidrio
+            {
+                nombre: "Botella de vidrio",
+                tipo: "vidrio",
+                img: "https://cdn-icons-png.flaticon.com/512/3523/3523063.png"
+            }, {
+                nombre: "Frasco de vidrio",
+                tipo: "vidrio",
+                img: "https://cdn-icons-png.flaticon.com/512/4370/4370855.png"
+            }, {
+                nombre: "Copa de vidrio",
+                tipo: "vidrio",
+                img: "https://cdn-icons-png.flaticon.com/512/3541/3541903.png"
+            }
+        ];
+
+        function iniciarJuego() {
+            const contenedorObjetos = document.getElementById("objetos");
+            contenedorObjetos.innerHTML = "";
+            objetos.sort(() => Math.random() - 0.5).forEach(obj => {
+                const div = document.createElement("div");
+                div.classList.add("objeto");
+                div.draggable = true;
+                div.style.backgroundImage = `url('${obj.img}')`;
+                div.dataset.tipo = obj.tipo;
+                div.dataset.nombre = obj.nombre;
+                div.title = obj.nombre;
+                div.addEventListener("dragstart", arrastrar);
+                contenedorObjetos.appendChild(div);
+            });
+        }
+
+        function arrastrar(event) {
+            event.dataTransfer.setData("tipo", event.target.dataset.tipo);
+            event.dataTransfer.setData("nombre", event.target.dataset.nombre);
+        }
+
+        function permitirSoltar(event) {
+            event.preventDefault();
+        }
+
+        function soltar(event) {
+            event.preventDefault();
+            const tipoObjeto = event.dataTransfer.getData("tipo");
+            const nombreObjeto = event.dataTransfer.getData("nombre");
+            const contenedor = event.target.closest(".contenedor");
+            const tipoContenedor = contenedor.dataset.tipo;
+
+            const mensaje = document.getElementById("mensajeJuegoReciclaje");
+            contenedor.classList.remove("correcto", "incorrecto");
+
+            if (tipoObjeto === tipoContenedor) {
+                mensaje.innerText = `✅ ¡Correcto! ${nombreObjeto} va en ${tipoContenedor}.`;
+                contenedor.classList.add("correcto");
+                document.querySelectorAll(".objeto").forEach(o => {
+                    if (o.dataset.nombre === nombreObjeto) o.style.display = "none";
+                });
+            } else {
+                mensaje.innerText = `❌ ${nombreObjeto} no pertenece a ${tipoContenedor}.`;
+                contenedor.classList.add("incorrecto");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", iniciarJuego);
+    </script>
+
+</body>
+
+</html>
